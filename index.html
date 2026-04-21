@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>この繊維、縮む？縮まない？</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF70A6;
+            --secondary: #70D6FF;
+            --accent: #FFD670;
+            --bg: #F4F9F9;
+            --text: #333333;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 40px;
+            text-align: center;
+            background: var(--white);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin: 20px;
+            position: relative;
+        }
+
+        /* 非表示用クラス */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 共通ボタン設定 */
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 20px;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+
+        /* --- タイトル画面 --- */
+        #screen-title h1 {
+            font-size: 80px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.2;
+            text-shadow: 3px 3px 0 var(--accent);
+        }
+
+        #screen-title p {
+            font-size: 36px;
+            margin-bottom: 50px;
+            color: #666;
+        }
+
+        .btn-start {
+            background-color: var(--secondary);
+            color: var(--white);
+            font-size: 48px;
+            padding: 20px 60px;
+            border-radius: 30px;
+        }
+
+        /* --- 問題画面 --- */
+        .q-number {
+            font-size: 32px;
+            color: #888;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .q-text {
+            font-size: 56px; /* 48px以上 */
+            font-weight: 900;
+            margin-bottom: 30px;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .q-emoji {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .btn-choice {
+            font-size: 40px; /* 32px以上 */
+            padding: 30px 50px;
+            border-radius: 25px;
+            color: var(--white);
+            width: 45%;
+        }
+
+        .btn-shrink { background-color: var(--primary); }
+        .btn-not-shrink { background-color: var(--secondary); }
+
+        /* --- アニメーション画面 --- */
+        #screen-anim h2 {
+            font-size: 64px;
+            margin-bottom: 40px;
+            color: var(--secondary);
+            animation: pulse 1s infinite alternate;
+        }
+
+        .machine-svg {
+            width: 300px;
+            height: auto;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .spinning {
+            animation: spin 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            transform-origin: 100px 150px; /* SVG内のドラム中心 */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(1440deg); }
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.7; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* --- 正解発表画面 --- */
+        .result-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 64px;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .result-correct { color: #2ED573; }
+        .result-wrong { color: #FF4757; }
+
+        .result-answer {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: var(--accent);
+            display: inline-block;
+            padding: 10px 40px;
+            border-radius: 20px;
+        }
+
+        .result-exp {
+            font-size: 36px;
+            line-height: 1.5;
+            margin-bottom: 50px;
+            color: #555;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-next {
+            background-color: var(--secondary);
+            color: var(--white);
+            font-size: 36px;
+            padding: 20px 60px;
+        }
+
+        /* シェイクアニメーション */
+        .shake-screen {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-10px, -2px) rotate(-2deg); }
+            20% { transform: translate(-30px, 0px) rotate(3deg); }
+            30% { transform: translate(30px, 2px) rotate(0deg); }
+            40% { transform: translate(10px, -1px) rotate(2deg); }
+            50% { transform: translate(-10px, 2px) rotate(-2deg); }
+            60% { transform: translate(-30px, 1px) rotate(0deg); }
+            70% { transform: translate(30px, 1px) rotate(-2deg); }
+            80% { transform: translate(-10px, -1px) rotate(2deg); }
+            90% { transform: translate(10px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* 紙吹雪エフェクト */
+        .confetti {
+            position: fixed;
+            top: -20px;
+            width: 20px;
+            height: 20px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); }
+        }
+
+        /* --- 結果画面 --- */
+        #screen-final h2 {
+            font-size: 64px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        #score-display {
+            font-size: 80px;
+            font-weight: 900;
+            margin-bottom: 40px;
+            color: var(--text);
+        }
+
+        .review-list {
+            text-align: left;
+            max-width: 1000px;
+            margin: 0 auto 50px auto;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .review-list th, .review-list td {
+            border: 2px solid #ddd;
+            padding: 15px;
+            font-size: 24px;
+        }
+
+        .review-list th {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .review-list td:nth-child(2) {
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="confetti-container"></div>
+
+    <div class="container" id="main-container">
+        
+        <div id="screen-title">
+            <h1>この繊維、<br>縮む？縮まない？</h1>
+            <p>全9問！洗濯の科学に挑戦しよう🧪</p>
+            <button class="btn-start" onclick="startQuiz()">クイズスタート！</button>
+        </div>
+
+        <div id="screen-quiz" class="hidden">
+            <div class="q-number" id="q-number">1 / 9</div>
+            <div class="q-emoji" id="q-emoji">👕</div>
+            <div class="q-text" id="q-text">綿（コットン）は洗濯すると…？</div>
+            
+            <svg class="machine-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="20" width="160" height="210" rx="20" fill="#f4f9f9" stroke="#333" stroke-width="8" stroke-linejoin="round"/>
+                <rect x="30" y="30" width="140" height="40" rx="10" fill="#e0e0e0" stroke="#333" stroke-width="6"/>
+                <circle cx="50" cy="50" r="8" fill="#FF70A6" stroke="#333" stroke-width="4"/>
+                <circle cx="80" cy="50" r="8" fill="#70D6FF" stroke="#333" stroke-width="4"/>
+                <circle cx="110" cy="50" r="8" fill="#FFD670" stroke="#333" stroke-width="4"/>
+                <line x1="140" y1="50" x2="160" y2="50" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+                <g id="idle-drum">
+                    <circle cx="100" cy="150" r="60" fill="#E8F1F2" stroke="#333" stroke-width="8"/>
+                    <circle cx="100" cy="150" r="45" fill="#BEE3DB" stroke="#333" stroke-width="6"/>
+                </g>
+                <path d="M 20 200 L 180 200" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+
+            <div class="choices">
+                <button class="btn-choice btn-shrink" onclick="handleAnswer(true)">縮む 😱</button>
+                <button class="btn-choice btn-not-shrink" onclick="handleAnswer(false)">縮まない 😊</button>
+            </div>
+        </div>
+
+        <div id="screen-anim" class="hidden">
+            <h2>洗濯中…🌀</h2>
+            <svg class="machine-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="20" width="160" height="210" rx="20" fill="#f4f9f9" stroke="#333" stroke-width="8" stroke-linejoin="round"/>
+                <rect x="30" y="30" width="140" height="40" rx="10" fill="#e0e0e0" stroke="#333" stroke-width="6"/>
+                <circle cx="50" cy="50" r="8" fill="#FF70A6" stroke="#333" stroke-width="4"/>
+                <circle cx="80" cy="50" r="8" fill="#70D6FF" stroke="#333" stroke-width="4"/>
+                <circle cx="110" cy="50" r="8" fill="#FFD670" stroke="#333" stroke-width="4"/>
+                
+                <g id="active-drum">
+                    <circle cx="100" cy="150" r="60" fill="#E8F1F2" stroke="#333" stroke-width="8"/>
+                    <circle cx="100" cy="150" r="45" fill="#BEE3DB" stroke="#333" stroke-width="6"/>
+                    <path d="M 65 150 Q 100 180 135 150 Q 100 120 65 150" fill="#70D6FF" opacity="0.8"/>
+                    <circle cx="90" cy="135" r="6" fill="#fff"/>
+                    <circle cx="115" cy="160" r="9" fill="#fff"/>
+                    <circle cx="80" cy="165" r="5" fill="#fff"/>
+                </g>
+                <path d="M 20 200 L 180 200" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div id="screen-result-single" class="hidden">
+            <div id="result-icon" class="result-icon">✅</div>
+            <div id="result-title" class="result-title result-correct">正解！</div>
+            <div class="result-answer" id="result-answer">縮む</div>
+            <div class="result-exp" id="result-exp">解説が入ります</div>
+            <button class="btn-next" onclick="nextQuestion()">次の問題へ</button>
+        </div>
+
+        <div id="screen-final" class="hidden">
+            <h2>結果発表！🎉</h2>
+            <div id="score-display">7 / 9問正解！</div>
+            
+            <table class="review-list">
+                <thead>
+                    <tr>
+                        <th>繊維名</th>
+                        <th>正解</th>
+                        <th>一言解説</th>
+                    </tr>
+                </thead>
+                <tbody id="review-tbody">
+                    </tbody>
+            </table>
+
+            <button class="btn-start" onclick="initApp()">もう一度挑戦する</button>
+        </div>
+
+    </div>
+
+    <script>
+        // 繊維データ
+        const rawQuizData = [
+            { name: "綿（コットン）", shrinks: true, ansText: "縮む", exp: "水を吸うと繊維が膨らんで縮みやすい", emoji: "🌸" },
+            { name: "麻（リネン）", shrinks: true, ansText: "縮む", exp: "天然繊維なので水洗いで収縮しやすい", emoji: "🌾" },
+            { name: "絹（シルク）", shrinks: true, ansText: "縮む", exp: "デリケートで水洗いすると縮んで形が崩れる", emoji: "🐛" },
+            { name: "ウール（羊毛）", shrinks: true, ansText: "縮む", exp: "毛のスケール（うろこ）が絡み合いフェルト化して縮む", emoji: "🐑" },
+            { name: "ポリエステル", shrinks: false, ansText: "縮まない", exp: "合成繊維で洗っても形が変わりにくい", emoji: "🧪" },
+            { name: "ナイロン", shrinks: false, ansText: "縮まない", exp: "合成繊維で弾力性があり洗濯に強い", emoji: "🧦" },
+            { name: "アクリル", shrinks: false, ansText: "縮まない（高温注意）", exp: "洗濯では縮みにくいが高温乾燥には注意が必要", emoji: "🧶" },
+            { name: "レーヨン（再生繊維）", shrinks: true, ansText: "縮む", exp: "水に濡れると大きく縮み形崩れしやすい", emoji: "✨" },
+            { name: "アセテート（半合成繊維）", shrinks: true, ansText: "縮む", exp: "水や熱に弱く洗濯で縮みやすい", emoji: "👗" }
+        ];
+
+        let currentQuizData = [];
+        let currentIndex = 0;
+        let score = 0;
+
+        // 配列シャッフル関数 (Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 画面切り替え関数
+        function showScreen(screenId) {
+            const screens = ['screen-title', 'screen-quiz', 'screen-anim', 'screen-result-single', 'screen-final'];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // アプリ初期化（スタートボタンやリトライ時に呼ばれる）
+        function initApp() {
+            currentQuizData = shuffleArray(rawQuizData);
+            currentIndex = 0;
+            score = 0;
+            clearConfetti();
+            document.getElementById('main-container').classList.remove('shake-screen');
+            showScreen('screen-title');
+        }
+
+        function startQuiz() {
+            showQuestion();
+            showScreen('screen-quiz');
+        }
+
+        // 問題画面の描画
+        function showQuestion() {
+            const q = currentQuizData[currentIndex];
+            document.getElementById('q-number').textContent = `${currentIndex + 1} / ${currentQuizData.length}`;
+            document.getElementById('q-emoji').textContent = q.emoji;
+            document.getElementById('q-text').textContent = `${q.name} は洗濯すると…？`;
+        }
+
+        // 選択肢クリック時の処理
+        function handleAnswer(userSelectedShrink) {
+            const q = currentQuizData[currentIndex];
+            const isCorrect = (userSelectedShrink === q.shrinks);
+            if (isCorrect) score++;
+
+            // アニメーション画面へ
+            showScreen('screen-anim');
+            
+            // ドラムを回転させるクラスを付与
+            const drum = document.getElementById('active-drum');
+            drum.classList.remove('spinning');
+            // リフローを強制してアニメーションをリセット
+            void drum.offsetWidth; 
+            drum.classList.add('spinning');
+
+            // 2.5秒後に結果画面へ
+            setTimeout(() => {
+                showResultSingle(isCorrect, q);
+            }, 2500);
+        }
+
+        // 正解発表画面の描画
+        function showResultSingle(isCorrect, q) {
+            const titleEl = document.getElementById('result-title');
+            const iconEl = document.getElementById('result-icon');
+            const container = document.getElementById('main-container');
+            
+            // 初期化
+            container.classList.remove('shake-screen');
+            clearConfetti();
+
+            if (isCorrect) {
+                iconEl.textContent = "✅";
+                titleEl.textContent = "正解！🎉";
+                titleEl.className = "result-title result-correct";
+                createConfetti();
+            } else {
+                iconEl.textContent = "❌";
+                titleEl.textContent = "残念！💦";
+                titleEl.className = "result-title result-wrong";
+                // 画面を揺らす
+                container.classList.add('shake-screen');
+            }
+
+            document.getElementById('result-answer').textContent = `正解は「${q.ansText}」`;
+            document.getElementById('result-exp').textContent = q.exp;
+
+            // ボタンのテキスト変更（最終問題なら「結果発表へ」）
+            const btnNext = document.querySelector('.btn-next');
+            if (currentIndex === currentQuizData.length - 1) {
+                btnNext.textContent = "結果発表へ！";
+            } else {
+                btnNext.textContent = "次の問題へ";
+            }
+
+            showScreen('screen-result-single');
+        }
+
+        // 次の問題、または最終結果へ
+        function nextQuestion() {
+            currentIndex++;
+            clearConfetti();
+            document.getElementById('main-container').classList.remove('shake-screen');
+
+            if (currentIndex < currentQuizData.length) {
+                showQuestion();
+                showScreen('screen-quiz');
+            } else {
+                showFinalResult();
+            }
+        }
+
+        // 最終結果画面の描画
+        function showFinalResult() {
+            document.getElementById('score-display').textContent = `${score} / ${currentQuizData.length}問 正解！`;
+
+            // 復習リストの生成
+            const tbody = document.getElementById('review-tbody');
+            tbody.innerHTML = '';
+            
+            // rawQuizData（元の順番）で表示するか、出題順にするか。ここでは元の順番（整理されている）で表示
+            rawQuizData.forEach(q => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${q.emoji} ${q.name}</td>
+                    <td style="color: ${q.shrinks ? '#FF70A6' : '#70D6FF'}">${q.ansText}</td>
+                    <td>${q.exp}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if(score === currentQuizData.length){
+                createConfetti(); // 満点なら再度紙吹雪
+            }
+
+            showScreen('screen-final');
+        }
+
+        // --- エフェクト系関数 ---
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#FF70A6', '#70D6FF', '#FFD670', '#2ED573', '#A29BFE'];
+            
+            for (let i = 0; i < 60; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 形をランダムに（四角か丸）
+                if (Math.random() > 0.5) conf.style.borderRadius = '50%';
+                
+                conf.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                conf.style.animationDelay = (Math.random() * 0.5) + 's';
+                
+                container.appendChild(conf);
+            }
+        }
+
+        function clearConfetti() {
+            document.getElementById('confetti-container').innerHTML = '';
+        }
+
+        // 読み込み時に初期化
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
